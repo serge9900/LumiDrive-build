@@ -24,7 +24,7 @@ public final class LumiVPortal {
     private final TvFragment fragment;
     private final MainActivityDelegate activity;
     private final Context context;
-    private final SharedPreferences prefs;
+    private LumiVPortalSource source;
     private final Deque<Page> history = new ArrayDeque<>();
     private LumiVPortalApi api;
     private int foreground, background;
@@ -37,7 +37,6 @@ public final class LumiVPortal {
         this.fragment = fragment;
         activity = fragment.getMainActivity();
         context = activity.getContextMenu().getContext();
-        prefs = context.getSharedPreferences("lumidrive_vportal", Context.MODE_PRIVATE);
         TypedArray colors = context.obtainStyledAttributes(new int[]{android.R.attr.textColorPrimary,
                 android.R.attr.colorBackground});
         foreground = colors.getColor(0, 0xfffaf7ff);
@@ -47,7 +46,17 @@ public final class LumiVPortal {
 
     public static void show(TvFragment fragment) {
         if (!fragment.isAdded() || fragment.getView() == null || fragment.isHidden()) return;
-        new LumiVPortal(fragment).open();
+        new LumiVPortal(fragment).configure();
+    }
+    public static void show(TvFragment fragment, LumiVPortalSource source) {
+        if (!fragment.isAdded() || fragment.getView() == null || fragment.isHidden()) return;
+        LumiVPortal browser = new LumiVPortal(fragment); browser.source = source; browser.open();
+    }
+    public static void edit(TvFragment fragment, LumiVPortalSource source) {
+        LumiVPortal browser = new LumiVPortal(fragment); browser.source = source; browser.configure();
+    }
+    public static void remove(TvFragment fragment, LumiVPortalSource source) {
+        LumiVPortal browser = new LumiVPortal(fragment); browser.source = source; browser.remove();
     }
 
     private String text(String ru, String en) {
@@ -57,9 +66,10 @@ public final class LumiVPortal {
         return fragment.isAdded() && !fragment.isHidden() && view.isAttachedToWindow();
     }
     private void open() {
-        String link = prefs.getString("link", "");
-        if (link.isEmpty()) { configure(); return; }
-        try { api = new LumiVPortalApi(link); load(new Page(new JSONObject(), "VPortal")); }
+        LumiVPortalProfiles.Profile profile = source == null ? null
+                : LumiVPortalStore.read(context).get(source.profileId);
+        if (profile == null) { configure(); return; }
+        try { api = new LumiVPortalApi(profile.link); load(new Page(new JSONObject(), profile.name)); }
         catch (Exception e) { configure(); }
     }
 
@@ -96,6 +106,12 @@ public final class LumiVPortal {
 
     private void configure() {
         LinearLayout content = panel();
+        LumiVPortalProfiles.Profile profile = source == null ? null
+                : LumiVPortalStore.read(context).get(source.profileId);
+        EditText name = activity.createEditText(context);
+        name.setSingleLine(true); name.setHint(text("Название портала", "Portal name"));
+        name.setHintTextColor(foreground); name.setText(profile == null ? "" : profile.name);
+        content.addView(name);
         content.addView(label(text("Ссылка VPortal из кабинета провайдера. ТВ-плейлист добавляется отдельно.",
                 "VPortal link from your provider. Add the TV playlist separately.")));
         EditText input = activity.createEditText(context);
@@ -103,32 +119,64 @@ public final class LumiVPortal {
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         input.setHint("portal::[key:…]http://…/api/v1/");
         input.setHintTextColor(foreground);
-        input.setText(prefs.getString("link", ""));
+        input.setText(profile == null ? "" : profile.link);
         content.addView(input);
         TextView status = label(""); content.addView(status);
-        Button save = button(text("Сохранить и открыть", "Save and open"), () -> {});
+        Button save = button(text("Сохранить", "Save"), () -> {});
         content.addView(save);
         save.setOnClickListener(v -> {
             final String link = input.getText().toString().trim();
+            final String title = name.getText().toString().trim();
             final LumiVPortalApi client;
             try { client = new LumiVPortalApi(link); }
             catch (Exception e) { status.setText(text("Проверьте формат ссылки VPortal.", "Check the VPortal link format.")); return; }
-            save.setEnabled(false); input.setEnabled(false);
+            save.setEnabled(false); input.setEnabled(false); name.setEnabled(false);
             status.setText(text("Проверяем подключение…", "Connecting…"));
             App.get().execute(() -> client.request(new JSONObject())).main().onCompletion((data, error) -> {
                 if (!active(content)) return;
                 if (error != null) {
                     status.setText(text("Портал недоступен. Проверьте ссылку и подключение.", "Portal unavailable. Check the link and connection."));
-                    save.setEnabled(true); input.setEnabled(true); return;
+                    save.setEnabled(true); input.setEnabled(true); name.setEnabled(true); return;
                 }
-                prefs.edit().putString("link", link).apply(); api = client; history.clear();
-                render(new Page(new JSONObject(), "VPortal"), data);
+                try {
+                    LumiVPortalProfiles.Profile saved = LumiVPortalStore.save(context,
+                            source == null ? null : source.profileId, title, link);
+                    TvRootItem root = fragment.getRootItem();
+                    FutureSupplier<?> update;
+                    if (source == null) {
+                        source = new LumiVPortalSource(root, saved.id); update = root.addItem(source);
+                    } else update = source.updateTitles();
+                    update.main().onCompletion((ignored, failure) -> {
+                        if (!active(content)) return;
+                        if (failure != null) {
+                            status.setText(text("Не удалось обновить список", "Could not update the source list"));
+                            save.setEnabled(true); input.setEnabled(true); name.setEnabled(true); return;
+                        }
+                        activity.getContextMenu().hide();
+                        fragment.getAdapter().setParent(root);
+                    });
+                } catch (Exception e) {
+                    status.setText(text("Не удалось сохранить портал", "Could not save portal"));
+                    save.setEnabled(true); input.setEnabled(true); name.setEnabled(true);
+                }
             });
         });
-        if (prefs.contains("link")) content.addView(button(text("Удалить подключение", "Remove connection"), () -> {
-            prefs.edit().remove("link").apply(); history.clear(); api = null; configure();
-        }));
+        if (source != null) content.addView(button(text("Удалить подключение", "Remove connection"), this::remove));
         dialog("VPortal", content).show();
+    }
+
+    private void remove() {
+        if (source == null) return;
+        LinearLayout content = panel();
+        content.addView(label(text("Удалить портал «", "Remove portal “") + source.getName()
+                + text("» из IPTV?", "” from IPTV?")));
+        dialog("VPortal", content).setPositiveButton(android.R.string.ok, (d, which) -> {
+            if (!fragment.isAdded() || fragment.isHidden()) return;
+            TvRootItem root = fragment.getRootItem();
+            root.removeItem(source).main().onSuccess(v -> {
+                if (fragment.isAdded() && !fragment.isHidden()) fragment.getAdapter().setParent(root);
+            });
+        }).show();
     }
 
     private void load(Page page) {

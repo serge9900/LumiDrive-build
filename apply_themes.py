@@ -216,7 +216,7 @@ end = source.index('\n\t\t};', start) + len('\n\t\t};')
 source = source[:start] + '''@StyleRes int theme = (Prefs.instance.getThemePref(auto) == MainActivityPrefs.THEME_LIGHT)
                 ? R.style.AppTheme_Light : R.style.AppTheme_Dark;''' + source[end:]
 write(delegate, source)
-replace('gradle/libs.versions.toml', 'appVersionCode = "297"', 'appVersionCode = "304"')
-replace('gradle/libs.versions.toml', 'appVersionName = "0.8.0-preview2"', 'appVersionName = "0.8.2-preview2"')
+replace('gradle/libs.versions.toml', 'appVersionCode = "297"', 'appVersionCode = "305"')
+replace('gradle/libs.versions.toml', 'appVersionName = "0.8.0-preview2"', 'appVersionName = "0.8.2-preview3"')
 print('Classic/light choices, legacy migration and fixed appearance applied')
 

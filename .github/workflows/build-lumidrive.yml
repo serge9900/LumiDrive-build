@@ -85,6 +85,8 @@ jobs:
           curl --fail --silent --show-error --location https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o build/portal-tests/json.jar
           javac -encoding UTF-8 -cp build/portal-tests/json.jar -d build/portal-tests src/LumiVPortalApi.java tests/LumiVPortalApiTest.java
           java -cp build/portal-tests:build/portal-tests/json.jar me.aap.fermata.addon.tv.LumiVPortalApiTest
+          javac -encoding UTF-8 -cp build/portal-tests/json.jar -d build/portal-tests src/LumiVPortalProfiles.java tests/LumiVPortalProfilesTest.java
+          java -cp build/portal-tests:build/portal-tests/json.jar me.aap.fermata.addon.tv.LumiVPortalProfilesTest
 
       - name: Download Fermata 2.0.2 source
         run: |
@@ -113,6 +115,7 @@ jobs:
           python3 tests/validate_vice_sunset.py upstream
           python3 apply_grid_fix.py upstream
           python3 apply_vportal.py upstream
+          python3 apply_vportal_sources.py upstream
 
       - name: Build universal Android Auto APK
         working-directory: upstream
@@ -137,17 +140,17 @@ jobs:
             find upstream/fermata/build/outputs -type f -name '*.apk' -print || true
             exit 1
           fi
-          cp "${apks[0]}" dist/LumiDrive-v0.8.2-preview2-arm64.apk
-          unzip -tqq dist/LumiDrive-v0.8.2-preview2-arm64.apk
-          sha256sum dist/LumiDrive-v0.8.2-preview2-arm64.apk > dist/SHA256SUMS.txt
-          ls -lh dist/LumiDrive-v0.8.2-preview2-arm64.apk
+          cp "${apks[0]}" dist/LumiDrive-v0.8.2-preview3-arm64.apk
+          unzip -tqq dist/LumiDrive-v0.8.2-preview3-arm64.apk
+          sha256sum dist/LumiDrive-v0.8.2-preview3-arm64.apk > dist/SHA256SUMS.txt
+          ls -lh dist/LumiDrive-v0.8.2-preview3-arm64.apk
 
       - name: Upload test APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: LumiDrive-v0.8.2-preview2-APK-arm64
+          name: LumiDrive-v0.8.2-preview3-APK-arm64
           path: |
-            dist/LumiDrive-v0.8.2-preview2-arm64.apk
+            dist/LumiDrive-v0.8.2-preview3-arm64.apk
             dist/SHA256SUMS.txt
 
           retention-days: 30
