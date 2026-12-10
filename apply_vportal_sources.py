@@ -73,7 +73,7 @@ replace(p, '''private class TvAdapter extends ListAdapter {''', '''private class
         public FutureSupplier<?> setParent(BrowsableItem parent, boolean userAction, boolean scroll) {
             if (parent instanceof LumiVPortalSource) {
                 LumiVPortal.show(TvFragment.this, (LumiVPortalSource) parent);
-                return completed(null);
+                return me.aap.utils.async.Completed.completedVoid();
             }
             return super.setParent(parent, userAction, scroll);
         }
