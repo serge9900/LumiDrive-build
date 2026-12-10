@@ -1,0 +1,36 @@
+name: Finish verified LumiDrive 0.8.2 publication
+on:
+  push:
+    branches: [lumidrive-v0.8.2-publish]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify pinned APK and publish existing draft by release ID
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo=serge9900/LumiDrive-build
+          gh api "repos/$repo/actions/runs/48621518529" --jq .head_sha | grep -Fx 7024fecd4fe04b5efe320c35e2f02dd73f7445db
+          gh api "repos/$repo/actions/runs/48621518529/jobs" > jobs.json
+          jq -e '[.jobs[].steps[] | select(.name == "Verify upgrade compatibility with tested preview and previous release" and .conclusion == "success")] | length == 1' jobs.json
+          jq -e '[.jobs[].steps[] | select(.name == "Build universal Android Auto APK" and .conclusion == "success")] | length == 1' jobs.json
+          gh api "repos/$repo/actions/artifacts/16442662332/zip" > release.zip
+          echo '62177b89d290300604b9fd5c99f4ce3daf1f5d158e5a1d7c2709de5c5cf48943  release.zip' | sha256sum -c -
+          mkdir dist
+          unzip -q release.zip -d dist
+          expected=$(awk 'NR==1 {print $1}' dist/SHA256SUMS.txt)
+          echo "$expected  dist/LumiDrive-v0.8.2-arm64.apk" | sha256sum -c -
+          gh api "repos/$repo/releases/477158257" > draft.json
+          jq -e '.draft == true and .tag_name == "v0.8.2" and .target_commitish == "7024fecd4fe04b5efe320c35e2f02dd73f7445db" and (.assets | length == 2)' draft.json
+          actual=$(jq -r '.assets[] | select(.name == "LumiDrive-v0.8.2-arm64.apk") | .digest' draft.json)
+          test "$actual" = "sha256:$expected"
+          jq -e '.assets[] | select(.name == "SHA256SUMS.txt" and .digest == "sha256:7de96948563497db41b4f7d8a14ea19d43cffc11522c0c35bedc9cc2480272b4")' draft.json
+          gh api --method PATCH "repos/$repo/releases/477158257" -F draft=false -f make_latest=true --jq '.html_url'
+          gh api "repos/$repo/releases/latest" --jq '.tag_name' | grep -Fx v0.8.2
