@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300">
+  <!-- Vector artwork from the LumiDrive Vice Sunset dashboard. -->
+  <defs>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x2="960" y2="300">
+      <stop stop-color="#38234F"/><stop offset="1" stop-color="#140F24"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#FFD18A"/><stop offset=".5" stop-color="#FF5DA6"/><stop offset="1" stop-color="#CF4EAA"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0,0 H960 V300 H0 Z"/>
+  <path fill="url(#sun)" d="M576,128 A96,96 0,1 1,384,128 A96,96 0,1 1,576,128"/>
+  <path fill="#30213F" d="M358,120 H602 V127 H358 Z M358,144 H602 V151 H358 Z M358,168 H602 V175 H358 Z M358,192 H602 V199 H358 Z"/>
+  <path fill="#140F24" d="M0,250 L180,232 L300,253 L420,235 L570,253 L750,232 L960,250 V300 H0 Z"/>
+  <path fill="none" stroke="#100E20" stroke-width="12" stroke-linecap="round" d="M92,270 Q108,205 94,84 M94,106 Q12,36 7,85 M94,106 Q149,13 181,49 M94,106 Q28,102 14,146 M94,106 Q175,78 198,141 M860,283 Q840,210 848,91 M848,112 Q790,36 749,75 M848,112 Q891,23 928,75 M848,112 Q776,113 751,164 M848,112 Q911,118 951,165"/>
+</svg>

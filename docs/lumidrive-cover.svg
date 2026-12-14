@@ -1,33 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="LumiDrive design illustration with a purple media dashboard">
-<defs>
-  <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#120b25"/><stop offset=".55" stop-color="#25133a"/><stop offset="1" stop-color="#111324"/></linearGradient>
-  <linearGradient id="icon" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#a469ee"/><stop offset="1" stop-color="#f05cae"/></linearGradient>
-  <linearGradient id="tile" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#342047"/><stop offset="1" stop-color="#231937"/></linearGradient>
-  <radialGradient id="glow"><stop stop-color="#a76bfc" stop-opacity=".3"/><stop offset="1" stop-color="#a76bfc" stop-opacity="0"/></radialGradient>
-</defs>
-<rect width="1200" height="420" rx="28" fill="url(#bg)"/>
-<circle cx="430" cy="20" r="265" fill="url(#glow)"/>
-<circle cx="1100" cy="390" r="300" fill="url(#glow)"/>
-<rect x="68" y="77" width="88" height="88" rx="25" fill="url(#icon)"/>
-<text x="112" y="141" font-family="Arial,Helvetica,sans-serif" font-size="59" font-weight="bold" fill="#fff" text-anchor="middle">L</text>
-<text x="177" y="141" font-family="Arial,Helvetica,sans-serif" font-size="67" font-weight="bold" fill="#fff">LumiDrive</text>
-<text x="73" y="217" font-family="Arial,Helvetica,sans-serif" font-size="29" fill="#d9c8ef">Your media. One beautiful dashboard.</text>
-<text x="73" y="261" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#a4e9ff">IPTV  ·  YouTube  ·  Browser  ·  Library</text>
-<rect x="72" y="299" width="305" height="50" rx="25" fill="#38264e" stroke="#70428e"/>
-<text x="224" y="331" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="20" fill="#f8eaff">ANDROID  ·  EXPERIMENTAL</text>
-<rect x="725" y="31" width="391" height="358" rx="35" fill="#0d0b1b" stroke="#64427b" stroke-width="2"/>
-<rect x="746" y="50" width="350" height="316" rx="23" fill="#1a1029"/>
-<text x="773" y="93" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="bold" fill="#fff">LumiDrive</text>
-<rect x="766" y="116" width="151" height="109" rx="19" fill="url(#tile)" stroke="#664075"/>
-<rect x="928" y="116" width="150" height="109" rx="19" fill="url(#tile)" stroke="#664075"/>
-<rect x="766" y="238" width="151" height="107" rx="19" fill="#1d2b43" stroke="#3d6079"/>
-<rect x="928" y="238" width="150" height="107" rx="19" fill="url(#tile)" stroke="#664075"/>
-<text x="788" y="174" font-family="Arial,Helvetica,sans-serif" font-weight="bold" font-size="23" fill="#ff84cb">▣</text>
-<text x="788" y="205" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="bold" fill="#fff">IPTV</text>
-<text x="950" y="174" font-family="Arial,Helvetica,sans-serif" font-weight="bold" font-size="23" fill="#c39aff">▶</text>
-<text x="950" y="205" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="bold" fill="#fff">YouTube</text>
-<text x="788" y="295" font-family="Arial,Helvetica,sans-serif" font-weight="bold" font-size="23" fill="#96e3ff">◎</text>
-<text x="788" y="327" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="bold" fill="#fff">Browser</text>
-<text x="950" y="295" font-family="Arial,Helvetica,sans-serif" font-weight="bold" font-size="23" fill="#c39aff">▤</text>
-<text x="950" y="327" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="bold" fill="#fff">Library</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="LumiDrive — Vice Sunset">
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".45">
+      <stop stop-color="#241635"/><stop offset="1" stop-color="#140F24"/>
+    </linearGradient>
+    <linearGradient id="logo" x2="1" y2="1">
+      <stop stop-color="#FF5DA6"/><stop offset="1" stop-color="#FFAA7D"/>
+    </linearGradient>
+    <clipPath id="banner"><rect width="960" height="300" rx="47"/></clipPath>
+  </defs>
+  <rect width="1200" height="420" rx="28" fill="url(#bg)"/>
+  <g font-family="Arial,Helvetica,sans-serif" font-weight="bold">
+    <rect x="66" y="48" width="90" height="90" rx="30" fill="url(#logo)"/>
+    <text x="111" y="114" text-anchor="middle" font-size="59" fill="#140F24">L</text>
+    <text x="180" y="102" font-size="66" letter-spacing="-2" fill="#FF5DA6">LumiDrive</text>
+    <text x="183" y="136" font-size="22" letter-spacing="5" fill="#B7A6D0">VICE SUNSET</text>
+    <g transform="translate(66 172) scale(.677)" clip-path="url(#banner)">
+        <defs>
+          <linearGradient id="sky" gradientUnits="userSpaceOnUse" x2="960" y2="300">
+            <stop stop-color="#38234F"/><stop offset="1" stop-color="#140F24"/>
+          </linearGradient>
+          <linearGradient id="sun" x2="0" y2="1">
+            <stop stop-color="#FFD18A"/><stop offset=".5" stop-color="#FF5DA6"/><stop offset="1" stop-color="#CF4EAA"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#sky)" d="M0,0 H960 V300 H0 Z"/>
+        <path fill="url(#sun)" d="M576,128 A96,96 0,1 1,384,128 A96,96 0,1 1,576,128"/>
+        <path fill="#30213F" d="M358,120 H602 V127 H358 Z M358,144 H602 V151 H358 Z M358,168 H602 V175 H358 Z M358,192 H602 V199 H358 Z"/>
+        <path fill="#140F24" d="M0,250 L180,232 L300,253 L420,235 L570,253 L750,232 L960,250 V300 H0 Z"/>
+        <path fill="none" stroke="#100E20" stroke-width="12" stroke-linecap="round" d="M92,270 Q108,205 94,84 M94,106 Q12,36 7,85 M94,106 Q149,13 181,49 M94,106 Q28,102 14,146 M94,106 Q175,78 198,141 M860,283 Q840,210 848,91 M848,112 Q790,36 749,75 M848,112 Q891,23 928,75 M848,112 Q776,113 751,164 M848,112 Q911,118 951,165"/>
+    </g>
+    <g transform="translate(750 48)">
+      <rect width="184" height="155" rx="25" fill="#302341" stroke="#70577F" stroke-width="2"/>
+      <g transform="translate(23 28) scale(1.8)" color="#45E5DD" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="3.5" width="20" height="14" rx="1.7"/><path d="M8 21h8m-4-3.5V21"/></g>
+      <text x="24" y="116" font-size="29" fill="#F8EEFF">IPTV</text>
+    </g>
+    <g transform="translate(948 48)">
+      <rect width="184" height="155" rx="25" fill="#302341" stroke="#70577F" stroke-width="2"/>
+      <g transform="translate(23 28) scale(1.8)" color="#FF5DA6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="5" fill="currentColor" stroke="none"/><path d="M10 8.5v7l6-3.5z" fill="#302341" stroke="none"/></g>
+      <text x="24" y="116" font-size="29" fill="#F8EEFF">YouTube</text>
+    </g>
+    <g transform="translate(750 218)">
+      <rect width="184" height="155" rx="25" fill="#302341" stroke="#70577F" stroke-width="2"/>
+      <g transform="translate(23 28) scale(1.8)" color="#FFAA7D" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.1" ry="9.5"/><path d="M3.5 8.5h17m-17 7h17"/></g>
+      <text x="24" y="116" font-size="29" fill="#F8EEFF">Browser</text>
+    </g>
+    <g transform="translate(948 218)">
+      <rect width="184" height="155" rx="25" fill="#302341" stroke="#70577F" stroke-width="2"/>
+      <g transform="translate(23 28) scale(1.8)" color="#BD97FF" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path fill="currentColor" stroke="none" d="M11 3h9v4h-6v10.25a4.8 4.8 0 1 1-3-4.45Z"/></g>
+      <text x="24" y="116" font-size="29" fill="#F8EEFF">Media</text>
+    </g>
+  </g>
 </svg>

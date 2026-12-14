@@ -84,20 +84,27 @@
     </div>
     <div class="hero-chips"><span>ANDROID · ARM64</span><span>EXPERIMENTAL</span><span>GPL‑3.0</span></div>
    </div>
-   <div class="hero-art" id="interface" aria-label="LumiDrive home dashboard illustration">
+   <div class="hero-art" id="interface" role="img" aria-label="LumiDrive home in Vice Sunset with a sunset, palm trees and four media tiles">
     <div class="art-orbit art-orbit-one"></div><div class="art-orbit art-orbit-two"></div>
-    <div class="mock-phone">
-      <div class="mock-status"><span>17:06</span><span class="status-dots">◌ ▰ ▰</span></div>
-      <div class="mock-brand"><span class="mock-logo">L</span><span><strong>LumiDrive</strong><small>Your media center</small></span><span class="mock-gear">⚙</span></div>
-      <div class="mock-welcome">Welcome back<span class="mock-spark">✦</span></div>
+    <div class="mock-phone" aria-hidden="true">
+      <div class="mock-status"><span>17:06</span><svg viewBox="0 0 56 14" width="56" height="14" fill="currentColor">
+        <path d="M0 12 12 1v11zM16 4Q24-2 32 4l-8 9z"/>
+        <rect x="37" y="2" width="16" height="10" rx="2" fill="none" stroke="currentColor"/>
+        <path d="M39 4h11v6H39zM54 5h2v4h-2z"/>
+      </svg></div>
+      <div class="mock-brand"><span class="mock-logo">L</span><span><strong>LumiDrive</strong><small>VICE SUNSET</small></span><span class="mock-gear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="m9.6 3 .6-1.3h3.6l.7 2.6 2.8 1.6 2.5-.7 1.9 3.2-1.9 2v3.2l1.9 2-1.9 3.2-2.5-.7-2.8 1.6-.7 2.6h-3.6l-.7-2.6-2.8-1.6-2.5.7-1.9-3.2 1.9-2v-3.2l-1.9-2 1.9-3.2 2.5.7 2.8-1.6Z"/><circle cx="12" cy="12" r="3.5"/></svg></span></div>
+      <img class="mock-sunset" src="../assets/vice-sunset.svg" width="960" height="300" alt="">
+      <div class="mock-welcome">Your media. Your style.</div>
+      <div class="mock-caption">Night drive • Neon sunset</div>
       <div class="mock-grid">
-       <div class="mock-tile tile-pink"><span class="mock-tile-icon">▣</span><strong>IPTV</strong></div>
-       <div class="mock-tile tile-violet"><span class="mock-tile-icon">▶</span><strong>YouTube</strong></div>
-       <div class="mock-tile tile-blue"><span class="mock-tile-icon">◎</span><strong>Browser</strong></div>
-       <div class="mock-tile tile-purple"><span class="mock-tile-icon">▤</span><strong>Library</strong></div>
+        <div class="mock-tile tile-tv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="3.5" width="20" height="14" rx="1.7"/><path d="M8 21h8m-4-3.5V21"/></svg><strong>IPTV</strong><small>Channels</small></div>
+        <div class="mock-tile tile-youtube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="5" fill="currentColor" stroke="none"/><path d="M10 8.5v7l6-3.5z" fill="#302341" stroke="none"/></svg><strong>YouTube</strong><small>Videos</small></div>
+        <div class="mock-tile tile-globe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.1" ry="9.5"/><path d="M3.5 8.5h17m-17 7h17"/></svg><strong>Browser</strong><small>Internet</small></div>
+        <div class="mock-tile tile-music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path fill="currentColor" stroke="none" d="M11 3h9v4h-6v10.25a4.8 4.8 0 1 1-3-4.45Z"/></svg><strong>Media</strong><small>Library</small></div>
       </div>
-      <div class="mock-quick"><span>♡ Favorites</span><span>⚙ Settings</span></div>
-      <div class="mock-bottom"><span></span></div>
+      <div class="mock-shortcuts">Quick access</div>
+      <div class="mock-quick"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="m12 2 3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4L7 14.5l-5-5 7-1Z" fill="currentColor" stroke="none"/></svg>Favorites</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="m9.6 3 .6-1.3h3.6l.7 2.6 2.8 1.6 2.5-.7 1.9 3.2-1.9 2v3.2l1.9 2-1.9 3.2-2.5-.7-2.8 1.6-.7 2.6h-3.6l-.7-2.6-2.8-1.6-2.5.7-1.9-3.2 1.9-2v-3.2l-1.9-2 1.9-3.2 2.5.7 2.8-1.6Z"/><circle cx="12" cy="12" r="3.5"/></svg>Settings</span></div>
+      <div class="mock-bottom"></div>
     </div>
    </div>
   </section>
@@ -111,7 +118,7 @@
 <article class="feature"><span class="feature-icon" aria-hidden="true">✦</span><h3>A fresh look</h3><p>Three themes: Vice Sunset, Classic and Light. Cyan, pink, peach and lilac accents, with Russian and English interface options.</p></article></div>
   </section>
   <section class="section wrap design-section">
-   <div class="design-visual"><img src="../lumidrive-cover.svg" loading="lazy" width="1200" height="420" alt="LumiDrive purple interface illustration"></div>
+   <div class="design-visual"><img src="../lumidrive-cover.svg" loading="lazy" width="1200" height="420" alt="LumiDrive Vice Sunset with a sunset and colorful media icons"></div>
    <div class="design-copy"><span class="eyebrow">DESIGN</span><h2>Vice Sunset — your style</h2><p>Dark violet surfaces, an original sunset and palm banner, and colorful cards. Shared controls and internal lists follow the theme, with a calmer Android Auto appearance and improved IPTV title spacing. Classic and Light remain available.</p>
     <div class="design-note"><strong>Open-source foundation</strong><p>LumiDrive is an independent derivative of Fermata Media Player. Original authorship and the GNU GPL‑3.0 license are acknowledged in the repository.</p></div>
     <div class="design-note"><strong>Work in progress</strong><p>This is experimental software. Back up important playlists and settings before upgrading; compatibility may vary.</p></div>
