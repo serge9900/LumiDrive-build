@@ -1,4 +1,4 @@
-name: LumiDrive recovery APK
+name: LumiDrive 0.8.3 APK
 on:
   push:
     branches: [fix/updater-dns-retry-082]
@@ -113,10 +113,10 @@ jobs:
             find upstream/fermata/build/outputs -type f -name '*.apk' -print || true
             exit 1
           fi
-          cp "${apks[0]}" dist/LumiDrive-v0.8.2-arm64.apk
-          unzip -tqq dist/LumiDrive-v0.8.2-arm64.apk
-          sha256sum dist/LumiDrive-v0.8.2-arm64.apk > dist/SHA256SUMS.txt
-          ls -lh dist/LumiDrive-v0.8.2-arm64.apk
+          cp "${apks[0]}" dist/LumiDrive-v0.8.3-arm64.apk
+          unzip -tqq dist/LumiDrive-v0.8.3-arm64.apk
+          sha256sum dist/LumiDrive-v0.8.3-arm64.apk > dist/SHA256SUMS.txt
+          ls -lh dist/LumiDrive-v0.8.3-arm64.apk
 
       - name: Verify package and compare signer with published 0.8.2
         env:
@@ -128,19 +128,20 @@ jobs:
           gh release download v0.8.2 --repo "$GITHUB_REPOSITORY" --pattern LumiDrive-v0.8.2-arm64.apk --dir previous
           tools_dir=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
           for folder in dist previous; do
-            apk="$folder/LumiDrive-v0.8.2-arm64.apk"
+            apk=$(find "$folder" -name "*.apk" -print -quit)
             "$tools_dir/aapt" dump badging "$apk" > "$folder/package.txt"
-            grep -F "name='com.lumi.drive.auto' versionCode='306' versionName='0.8.2'" "$folder/package.txt"
+            grep -F "name='com.lumi.drive.auto'" "$folder/package.txt"
             "$tools_dir/apksigner" verify --print-certs "$apk" > "$folder/signature.txt"
             grep 'certificate SHA-256 digest:' "$folder/signature.txt" | sort > "$folder/cert.txt"
           done
+          grep -F "versionCode='307' versionName='0.8.3'" dist/package.txt
+          grep -F "versionCode='306' versionName='0.8.2'" previous/package.txt
           cmp dist/cert.txt previous/cert.txt
           cd dist
-          mv LumiDrive-v0.8.2-arm64.apk LumiDrive-0.8.2-recovery-arm64.apk
-          sha256sum LumiDrive-0.8.2-recovery-arm64.apk | tee SHA256SUMS.txt
+          sha256sum LumiDrive-v0.8.3-arm64.apk | tee SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: LumiDrive-0.8.2-recovery-arm64
+          name: LumiDrive-v0.8.3-arm64
           path: |
             dist/*.apk
             dist/SHA256SUMS.txt
