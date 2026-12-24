@@ -9,22 +9,34 @@ public final class LumiDriveReleaseHttp {
     private LumiDriveReleaseHttp() {}
     private static final int MAX_BYTES = 2 * 1024 * 1024;
     public static String fetch(String url) throws IOException {
+        URL endpoint = new URL(url);
         IOException last = null;
         for (int attempt = 0; attempt < 3; attempt++) {
             if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
             try {
-                return read(new URL(url));
+                return read(endpoint);
             } catch (PermanentFailure e) {
                 throw e;
             } catch (IOException e) {
                 last = e;
                 if (attempt == 2) break;
-                try { Thread.sleep(500L * (attempt + 1)); }
+                // A network handover can outlast both short HTTP retries.
+                boolean networkUnavailable = e instanceof UnknownHostException ||
+                        e instanceof NoRouteToHostException;
+                long delayMs = networkUnavailable ? (attempt == 0 ? 3000L : 12000L)
+                        : 500L * (attempt + 1);
+                try { Thread.sleep(delayMs); }
                 catch (InterruptedException interrupted) {
                     Thread.currentThread().interrupt();
                     throw new InterruptedIOException();
                 }
             }
+        }
+        if (last instanceof UnknownHostException) {
+            UnknownHostException dns = new UnknownHostException(
+                    "Release check: DNS lookup failed after 3 attempts for " + endpoint.getHost());
+            dns.initCause(last);
+            throw dns;
         }
         throw last;
     }
