@@ -2541,3 +2541,150 @@ for locale, labels in (("values", ("Download log", "Log saved", "Could not save 
     xml = xml.replace("</resources>", additions + "</resources>")
     ET.fromstring(xml)
     p.write_text(xml, encoding="utf-8")
+
+# Playback resilience on top of the 0.8.2 sources.
+def recovery_edit(path, before, after, count=1):
+    if (root / path).read_text(encoding="utf-8").count(before) != count:
+        raise SystemExit("Unexpected playback patch anchor in " + path + ": " + before[:60])
+    replace_exact(path, before, after)
+
+# Each service must finish Android's lifecycle, even before a media binding exists.
+recovery_edit(car_service_path, 'public class CarService extends CarActivityService {', '''
+public class CarService extends CarActivityService {
+    private static int generation;
+    private static long lastStart;
+    private int session;
+    private long startedAt;''')
+recovery_edit(car_service_path, 'Log.i("[LumiDrive][AUTO] CarService created");', '''
+        session = ++generation;
+        startedAt = android.os.SystemClock.elapsedRealtime();
+        Log.i("[LumiDrive][AUTO] CarService created; session=", session,
+                ", gapMs=", session == 1 ? -1L : startedAt - lastStart);
+        lastStart = startedAt;''')
+car_src = (root / car_service_path).read_text(encoding="utf-8")
+start_cleanup = car_src.index('Log.i("[LumiDrive][AUTO] CarService destroyed");')
+end_cleanup = car_src.index('super.onDestroy();', start_cleanup) + len('super.onDestroy();')
+recovery_edit(car_service_path, car_src[start_cleanup:end_cleanup], '''try {
+            FermataMediaServiceConnection s = MainCarActivity.service;
+            Log.i("[LumiDrive][AUTO] CarService destroyed; session=", session,
+                    ", lifetimeMs=", android.os.SystemClock.elapsedRealtime() - startedAt,
+                    ", bound=", s != null, ", superseded=", session != generation);
+            if (session != generation || s == null) return;
+            MainCarActivity.service = null;
+            try {
+                MediaSessionCallback cb = s.getMediaSessionCallback();
+                if (cb != null) {
+                    try {
+                        if (cb.isPlaying()) cb.onPause();
+                    } finally {
+                        cb.endCarSession();
+                    }
+                }
+            } finally {
+                s.disconnect();
+            }
+        } finally {
+            super.onDestroy();
+        }''')
+
+# Ignore callbacks from an engine already replaced during a track switch.
+recovery_edit(callback_path, 'private boolean tryAnotherEngine;', '''private boolean tryAnotherEngine;
+    private MediaEngine pendingFallback;
+
+    private static String lumiPlaybackTag(PlayableItem item) {
+        return item instanceof StreamItem ? "[LumiDrive][IPTV] " : "[LumiDrive][PLAYBACK] ";
+    }''')
+recovery_edit(callback_path, 'tryAnotherEngine = true;', 'pendingFallback = null;\n\t\ttryAnotherEngine = true;', 2)
+recovery_edit(callback_path, 'public void onEnginePrepared(MediaEngine engine) {', '''public void onEnginePrepared(MediaEngine engine) {
+        if (engine != this.engine) return;
+        if (engine == pendingFallback || engine.getSource() instanceof StreamItem)
+            Log.i(lumiPlaybackTag(engine.getSource()), "prepared; engine=", engine.getClass().getSimpleName(),
+                    ", fallback=", engine == pendingFallback, ", playRequested=", playOnPrepared);''')
+recovery_edit(callback_path, '''engine.getPosition().and(engine.getSpeed()).main()
+				.onSuccess(h -> setPlayingState(engine, true, h.value1, h.value2));''', '''if (engine != this.engine || engine.getSource() == null) return;
+        PlayableItem startedItem = engine.getSource();
+        Log.i(lumiPlaybackTag(startedItem), "start confirmed; engine=", engine.getClass().getSimpleName(),
+                ", fallback=", engine == pendingFallback);
+        pendingFallback = null;
+        engine.getPosition().and(engine.getSpeed()).main().onSuccess(h -> {
+            if (engine == this.engine && engine.getSource() == startedItem)
+                setPlayingState(engine, true, h.value1, h.value2);
+        });''')
+recovery_edit(callback_path, '[LumiDrive][PLAYBACK] engine started:', '[LumiDrive][PLAYBACK] start requested:')
+recovery_edit(callback_path, 'public void onEngineError(MediaEngine engine, Throwable ex) {', '''public void onEngineError(MediaEngine engine, Throwable ex) {
+        if (engine != this.engine) {
+            Log.i("[LumiDrive][PLAYBACK] ignored obsolete engine error");
+            return;
+        }''')
+recovery_edit(callback_path, '''Log.w(ex, msg);
+
+		if (tryAnotherEngine && (engine.getSource() != null)) {
+			this.engine = getEngineManager().createAnotherEngine(engine, this);
+
+			if (this.engine != null) {
+				Log.i("Trying another engine: ", this.engine);
+				tryAnotherEngine = false;
+				if (i.isVideo() && (videoView != null)) this.engine.setVideoView(getVideoView());
+				this.engine.prepare(i);
+				return;
+			}
+		}''', '''Log.w(lumiPlaybackTag(i), "engine error; engine=", engine.getClass().getSimpleName(),
+                ", cause=", ex.getClass().getSimpleName(), ", fallback=", pendingFallback == engine);
+        pendingFallback = null;
+        if (tryAnotherEngine && i != null) {
+            tryAnotherEngine = false;
+            try {
+                this.engine = getEngineManager().createAnotherEngine(engine, this);
+                if (this.engine != null) {
+                    pendingFallback = this.engine;
+                    Log.i(lumiPlaybackTag(i), "trying fallback: ", this.engine.getClass().getSimpleName());
+                    if (i.isVideo() && videoView != null) this.engine.setVideoView(getVideoView());
+                    this.engine.prepare(i);
+                    return;
+                }
+            } catch (RuntimeException failure) {
+                pendingFallback = null;
+                Log.w(lumiPlaybackTag(i), "fallback setup failed: ", failure.getClass().getSimpleName());
+            }
+        }
+        Log.w(lumiPlaybackTag(i), "playback failed; no further fallback");''')
+recovery_edit('fermata/src/main/java/me/aap/fermata/media/engine/MediaPlayerEngine.java',
+    'public boolean onError(MediaPlayer mp, int what, int extra) {', '''public boolean onError(MediaPlayer mp, int what, int extra) {
+        Log.w("[LumiDrive][PLAYBACK] Android MediaPlayer error; what=", what, ", extra=", extra);''')
+
+# Keep a failed subresource from causing a page reload or a new Play command.
+recovery_edit(web_client, 'private String lastLumiWebError;', '''private String lastLumiWebError;
+    private long lumiPage;
+    private long lumiNextReload;
+    private long lumiNextProbe;
+
+    private void recoverYoutube(WebView view, WebResourceRequest request, int code, String reason) {
+        if (!(this instanceof me.aap.fermata.addon.web.yt.YoutubeWebClient)) return;
+        String host = request.getUrl().getHost();
+        if (host == null || !"https".equals(request.getUrl().getScheme())) return;
+        long now = android.os.SystemClock.elapsedRealtime();
+        long page = lumiPage;
+        if (request.isForMainFrame()) {
+            if (!"GET".equals(request.getMethod()) || now < lumiNextReload ||
+                    !(host.equals("youtube.com") || host.endsWith(".youtube.com") || host.equals("youtu.be")) ||
+                    !(code == -2 || code == -6 || code == -8 || reason.contains("ERR_NETWORK_CHANGED"))) return;
+            lumiNextReload = now + 30000L;
+            String failed = request.getUrl().toString();
+            view.postDelayed(() -> {
+                if (page == lumiPage && view.isAttachedToWindow() && view.isShown() &&
+                        failed.equals(view.getUrl())) {
+                    Log.i("[LumiDrive][WEB] retrying failed YouTube page");
+                    view.reload();
+                }
+            }, 3500L);
+        } else if (host.endsWith(".googlevideo.com") && now >= lumiNextProbe &&
+                (code == -1 || code == -2 || code == -6 || code == -8) && view.isShown()) {
+            lumiNextProbe = now + 20000L;
+            view.evaluateJavascript("(function(){  const v=document.querySelector('video');  if(!v||v.paused||v.ended||v.seeking||v.error||document.hidden)return;  const t=v.currentTime,src=v.currentSrc,page=location.href;  setTimeout(function(){   if(document.hidden||!navigator.onLine||location.href!==page||      v!==document.querySelector('video')||v.currentSrc!==src||      v.paused||v.ended||v.seeking||v.error||v.readyState>=3||      v.currentTime!==t||!v.seekable.length)return;   for(let i=0;i<v.seekable.length;i++){    if(v.seekable.start(i)<=t&&t+0.05<v.seekable.end(i)){     v.currentTime=t+0.05;break;    }   }  },5000); })();", null);
+        }
+    }''')
+recovery_edit(web_client, 'public void onPageStarted(WebView view, String url, Bitmap favicon) {',
+    'public void onPageStarted(WebView view, String url, Bitmap favicon) {\n        lumiPage++;')
+recovery_edit(web_client, 'boolean mainFrame = request.isForMainFrame();',
+    '''boolean mainFrame = request.isForMainFrame();
+        recoverYoutube(view, request, error.getErrorCode(), reason);''')
